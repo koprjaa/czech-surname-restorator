@@ -19,7 +19,7 @@ Install Rust and Cargo, then run from the repository directory:
 cargo install --path . --locked
 ```
 
-Prepare UTF-8, comma-separated CSV files with headers. The input uses `Person_Name` for full names. The reference uses `column1` for surnames and defaults to `surnames_all.csv` in your working directory.
+Prepare UTF-8, comma-separated CSV files with headers. The input uses `Person_Name` for full names. The reference uses `column1` for surnames and defaults to `data/surnames_all.csv` when you run from the repository root.
 
 ## Use
 

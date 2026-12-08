@@ -21,8 +21,9 @@ impl Workspace {
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
         fs::create_dir_all(&p).unwrap();
+        fs::create_dir_all(p.join("data")).unwrap();
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
-        fs::copy(fixture.join("reference.csv"), p.join("surnames_all.csv")).unwrap();
+        fs::copy(fixture.join("reference.csv"), p.join("data/surnames_all.csv")).unwrap();
         fs::copy(fixture.join("input.csv"), p.join("input.csv")).unwrap();
         Self(p)
     }
@@ -193,7 +194,7 @@ fn alias_protection_and_ragged_rows() {
     );
     assert_eq!(fs::read(w.0.join("input.csv")).unwrap(), original);
     assert_eq!(
-        w.run(&["input.csv", "-o", "surnames_all.csv"])
+        w.run(&["input.csv", "-o", "data/surnames_all.csv"])
             .status
             .code(),
         Some(1)
@@ -273,7 +274,7 @@ fn repeated_arguments_and_abbreviations() {
 
 #[test]
 fn hard_link_outputs_preserve_both_sources() {
-    for source in ["input.csv", "surnames_all.csv"] {
+    for source in ["input.csv", "data/surnames_all.csv"] {
         let w = Workspace::new();
         let original = fs::read(w.0.join(source)).unwrap();
         fs::hard_link(w.0.join(source), w.0.join("alias.csv")).unwrap();
@@ -285,7 +286,7 @@ fn hard_link_outputs_preserve_both_sources() {
 
 #[test]
 fn log_aliases_are_rejected_before_any_write() {
-    for source in ["input.csv", "surnames_all.csv", "output_corrected.csv"] {
+    for source in ["input.csv", "data/surnames_all.csv", "output_corrected.csv"] {
         for hard_link in [false, true] {
             let w = Workspace::new();
             if source == "output_corrected.csv" {
@@ -400,7 +401,7 @@ fn many_chunks_and_large_unicode_field() {
     assert_eq!(text.lines().count(), 20_002);
     assert!(text.ends_with("Jan Dvorak,20000,Jan,Dvorak,Dvořák,Jan Dvořák\n"));
     let name = "ř".repeat(200_000);
-    w.write("surnames_all.csv", &format!("column1\n{name}\n"));
+    w.write("data/surnames_all.csv", &format!("column1\n{name}\n"));
     w.write("input.csv", &format!("Person_Name\nJan {name}\n"));
     assert!(w.run(&["input.csv"]).status.success());
     let mut reader = csv::Reader::from_path(w.0.join("output_corrected.csv")).unwrap();
@@ -427,12 +428,12 @@ fn io_errors_and_reference_failures_exit_cleanly() {
         b"column1\n\"unterminated",
         b"column1\n\xff\n",
     ] {
-        fs::write(w.0.join("surnames_all.csv"), reference).unwrap();
+        fs::write(w.0.join("data/surnames_all.csv"), reference).unwrap();
         let out = w.run(&["input.csv"]);
         assert_eq!(out.status.code(), Some(1));
         assert!(!String::from_utf8_lossy(&out.stderr).contains("panicked"));
     }
-    w.write("surnames_all.csv", "column1\n");
+    w.write("data/surnames_all.csv", "column1\n");
     assert!(w.run(&["input.csv"]).status.success());
     let mut reader = csv::Reader::from_path(w.0.join("output_corrected.csv")).unwrap();
     assert_eq!(&reader.records().next().unwrap().unwrap()[5], "Jan Dvorak");
@@ -503,7 +504,7 @@ fn frozen_python_cli_oracle() {
         let row = row.unwrap();
         let w = Workspace::new();
         fs::write(w.0.join("input.csv"), decode_hex(&row[1])).unwrap();
-        fs::write(w.0.join("surnames_all.csv"), decode_hex(&row[2])).unwrap();
+        fs::write(w.0.join("data/surnames_all.csv"), decode_hex(&row[2])).unwrap();
         let out = w.run(&["input.csv"]);
         assert_eq!(
             out.status.code(),
@@ -550,7 +551,7 @@ fn later_invalid_chunk_leaves_no_partial_output() {
 #[test]
 fn uppercase_surnames_are_restored_and_other_columns_keep_na() {
     let w = Workspace::new();
-    w.write("surnames_all.csv", "column1\nNovák\n");
+    w.write("data/surnames_all.csv", "column1\nNovák\n");
     w.write("in.csv", "Person_Name,Country\nJan NOVAK,NA\n");
     let out = w.run(&["in.csv"]);
     assert!(out.status.success());

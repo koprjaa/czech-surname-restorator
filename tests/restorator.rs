@@ -23,7 +23,7 @@ fn strings(names: &[&str]) -> Vec<String> {
     names.iter().map(|s| s.to_string()).collect()
 }
 fn shipped() -> Vec<String> {
-    csv::Reader::from_path(Path::new(env!("CARGO_MANIFEST_DIR")).join("surnames_all.csv"))
+    csv::Reader::from_path(Path::new(env!("CARGO_MANIFEST_DIR")).join("data/surnames_all.csv"))
         .unwrap()
         .records()
         .map(|r| r.unwrap()[0].to_owned())

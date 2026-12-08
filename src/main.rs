@@ -29,8 +29,8 @@ struct Args {
     /// where to write the result (default: output_corrected.csv)
     #[arg(short, long, default_value = "output_corrected.csv")]
     output: PathBuf,
-    /// reference surname list (default: surnames_all.csv)
-    #[arg(short, long, default_value = "surnames_all.csv")]
+    /// reference surname list (default: data/surnames_all.csv)
+    #[arg(short, long, default_value = "data/surnames_all.csv")]
     reference: PathBuf,
     /// column holding the full name
     #[arg(long, default_value = "Person_Name")]
