@@ -236,7 +236,13 @@ pub fn weighted_ratio(a: &str, b: &str) -> f64 {
 }
 pub fn correct_name(name: &str, index: &Index, all: &[String]) -> String {
     if let Some(candidates) = index.get(&index_key(name)).filter(|v| !v.is_empty()) {
-        return apply_diacritics(name, richest_spelling(candidates));
+        // A marked spelling found in the reference is already correct; the richest variant would add foreign marks.
+        let lower = |s: &str| s.nfc().flat_map(char::to_lowercase).collect::<String>();
+        let reference = (mark_count(name) > 0)
+            .then(|| lower(name))
+            .and_then(|own| candidates.iter().find(|c| lower(c) == own))
+            .map_or_else(|| richest_spelling(candidates), String::as_str);
+        return apply_diacritics(name, reference);
     }
     if name.is_empty() || all.is_empty() {
         return name.into();

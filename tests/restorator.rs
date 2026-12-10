@@ -310,3 +310,33 @@ fn long_identical_fuzzy_strings_and_recent_unicode() {
     // The Rust Unicode database recognizes this letter added after Python 3.11's database.
     assert!(!is_czech_spelling("\u{1c89}"));
 }
+
+#[test]
+fn marked_reference_spellings_stay_unchanged() {
+    let names = shipped();
+    let index = build_index(&names);
+    // Correct input must not gain marks from another variant (Horák → Hořák, Vaněk → Vaňěk).
+    for name in [
+        "Horák",
+        "Horáková",
+        "Malá",
+        "Vaněk",
+        "Tichá",
+        "Liška",
+        "Adamová",
+        "Šima",
+        "HORÁK",
+    ] {
+        assert_eq!(correct_name(name, &index, &names), name);
+    }
+    assert_eq!(correct_name("Hora\u{301}k", &index, &names), "Horák");
+    let changed: Vec<_> = names
+        .iter()
+        .filter(|s| mark_count(s) > 0 && correct_name(s, &index, &names) != **s)
+        .take(10)
+        .collect();
+    assert!(changed.is_empty(), "{changed:?}");
+    // Unmarked and partly marked input is still restored.
+    assert_eq!(correct_name("Novak", &index, &names), "Novák");
+    assert_eq!(correct_name("Dvořak", &index, &names), "Dvořák");
+}
