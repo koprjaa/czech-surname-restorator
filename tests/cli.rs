@@ -23,7 +23,11 @@ impl Workspace {
         fs::create_dir_all(&p).unwrap();
         fs::create_dir_all(p.join("data")).unwrap();
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
-        fs::copy(fixture.join("reference.csv"), p.join("data/surnames_all.csv")).unwrap();
+        fs::copy(
+            fixture.join("reference.csv"),
+            p.join("data/surnames_all.csv"),
+        )
+        .unwrap();
         fs::copy(fixture.join("input.csv"), p.join("input.csv")).unwrap();
         Self(p)
     }
